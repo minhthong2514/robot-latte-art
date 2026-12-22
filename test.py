@@ -66,7 +66,7 @@ with torch.no_grad():
 
     net_G = 0
     net_G = Generator(opt.input_nc, opt.output_nc, opt.n_blocks)
-    net_G.cuda()
+    # net_G.cuda()              # if you use cuda, uncomment this line
 
     net_GB = 0
     if opt.reconstruct == 1:
@@ -94,7 +94,7 @@ with torch.no_grad():
         net_recog.eval()
 
     # Load state dicts
-    net_G.load_state_dict(torch.load(os.path.join(opt.checkpoints_dir, opt.name, 'netG_A_%s.pth' % opt.which_epoch)))
+    net_G.load_state_dict(torch.load(os.path.join(opt.checkpoints_dir, opt.name, 'netG_A_%s.pth' % opt.which_epoch), map_location='cpu'))
     print('loaded', os.path.join(opt.checkpoints_dir, opt.name, 'netG_A_%s.pth' % opt.which_epoch))
 
     # Set model's test mode
@@ -122,8 +122,10 @@ with torch.no_grad():
     for i, batch in enumerate(dataloader):
         if i > opt.how_many:
             break;
-        img_r  = Variable(batch['r']).cuda()
-        img_depth  = Variable(batch['depth']).cuda()
+        # img_r  = Variable(batch['r']).cuda()
+        # img_depth  = Variable(batch['depth']).cuda()
+        img_r  = Variable(batch['r'])                   # cpu
+        img_depth  = Variable(batch['depth'])           # cpu
         real_A = img_r
 
         name = batch['name'][0]
